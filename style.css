@@ -398,7 +398,7 @@ header {
     height: auto;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: none;
+    touch-action: pan-y;
 }
 
 .custom-stage-bg {
@@ -418,7 +418,7 @@ header {
     border: none !important;
     overflow: hidden;
     cursor: grab;
-    touch-action: none;
+    touch-action: pan-y;
     -webkit-touch-callout: none;
     user-select: none;
     -webkit-user-select: none;
@@ -488,7 +488,7 @@ header {
     outline: none;
 }
 
-/* Paleta com scroll suave para abrigar as 23 cores */
+/* Paleta de cores */
 .custom-color-swatches {
     display: flex;
     gap: 8px;
@@ -570,7 +570,8 @@ header {
     }
 
     .custom-color-swatches {
-        max-height: 105px;
+        max-height: none;
+        overflow-y: visible;
     }
 
     .swatch-btn {
@@ -578,3 +579,4 @@ header {
         height: 32px;
     }
 }
+```[cite: 9]
