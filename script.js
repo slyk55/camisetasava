@@ -941,6 +941,89 @@
     /* =====================================================
         LÓGICA DO PERSONALIZADOR
     ===================================================== */
+    let customAssetsLoaded = false;
+
+    function preloadCustomizerWithProgress() {
+        const overlay = document.getElementById("customLoaderOverlay");
+        const progressBar = document.getElementById("customProgressBar");
+        const loaderCount = document.getElementById("customLoaderCount");
+
+        if (customAssetsLoaded) {
+            if (overlay) overlay.classList.add("hidden");
+            return;
+        }
+
+        const urls = new Set();
+
+        document.querySelectorAll(".swatch-btn").forEach(function (btn) {
+            if (btn.dataset.front) urls.add(btn.dataset.front);
+            if (btn.dataset.back) urls.add(btn.dataset.back);
+        });
+
+        if (customDesignSelect) {
+            Array.from(customDesignSelect.options).forEach(function (opt) {
+                if (opt.value && opt.value !== "custom_upload") {
+                    urls.add(opt.value);
+                }
+            });
+        }
+
+        const queue = Array.from(urls);
+        const total = queue.length;
+        let loaded = 0;
+        let finished = false;
+
+        function finishLoading() {
+            if (finished) return;
+            finished = true;
+            customAssetsLoaded = true;
+            if (progressBar) progressBar.style.width = "100%";
+            if (loaderCount) loaderCount.textContent = "100%";
+            setTimeout(function () {
+                if (overlay) overlay.classList.add("hidden");
+            }, 200);
+        }
+
+        if (total === 0) {
+            finishLoading();
+            return;
+        }
+
+        const safetyTimeout = setTimeout(finishLoading, 8000);
+
+        function updateProgress() {
+            loaded++;
+            const pct = Math.round((loaded / total) * 100);
+            if (progressBar) progressBar.style.width = pct + "%";
+            if (loaderCount) loaderCount.textContent = pct + "% (" + loaded + "/" + total + ")";
+
+            if (loaded >= total) {
+                clearTimeout(safetyTimeout);
+                finishLoading();
+            }
+        }
+
+        const CONCURRENCY = 6;
+        let index = 0;
+
+        function nextWorker() {
+            if (index >= total || finished) return;
+            const src = queue[index++];
+            const img = new Image();
+
+            img.onload = img.onerror = function () {
+                updateProgress();
+                nextWorker();
+            };
+
+            img.src = src;
+        }
+
+        for (let i = 0; i < Math.min(CONCURRENCY, total); i++) {
+            nextWorker();
+        }
+    }
+
     function updateMockupSource() {
         if (!activeSwatch || !customMockupBase) return;
         const src = currentView === "front" ? activeSwatch.dataset.front : activeSwatch.dataset.back;
@@ -951,6 +1034,7 @@
         btnOpenCustomizer.addEventListener("click", function () {
             customModal.classList.add("active");
             document.body.style.overflow = "hidden";
+            preloadCustomizerWithProgress();
         });
     }
 

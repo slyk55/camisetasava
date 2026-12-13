@@ -2633,6 +2633,17 @@
             <button type="button" class="custom-modal-close" id="btnCloseCustomizer" aria-label="Fechar">&times;</button>
         </div>
 
+        <div id="customLoaderOverlay" class="custom-loader-overlay">
+            <div class="custom-loader-box">
+                <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; color: var(--cyan-accent); margin-bottom: 12px;"></i>
+                <p id="customLoaderText" style="margin: 0 0 10px; font-weight: 700; color: #fff;">Preparando estúdio...</p>
+                <div class="custom-progress-track">
+                    <div id="customProgressBar" class="custom-progress-bar"></div>
+                </div>
+                <small id="customLoaderCount" style="color: var(--text-muted); margin-top: 6px; display: block;">0%</small>
+            </div>
+        </div>
+
         <div class="custom-modal-body">
             <div class="custom-notice-badge">
                 <i class="fa-solid fa-clock"></i>
