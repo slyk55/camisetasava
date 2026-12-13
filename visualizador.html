@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ava Store | Visualizador de Pedidos</title>
+
+<style>
+:root {
+    --bg: #080d16;
+    --panel: #111b2b;
+    --border: #29394f;
+    --text: #f5f7fb;
+    --muted: #9eafc5;
+    --accent: #a989ff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+header {
+    padding: 24px 16px;
+    text-align: center;
+    background: #101827;
+    border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+    margin: 0;
+    color: var(--accent);
+    font-size: 27px;
+}
+
+header p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+main {
+    width: min(1200px, 100%);
+    margin: auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    min-width: 0;
+}
+
+h2 {
+    margin: 0 0 18px;
+    color: var(--accent);
+    font-size: 19px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 300px;
+    padding: 15px;
+    resize: vertical;
+    background: #080d16;
+    border: 1px solid #3b4b62;
+    border-radius: 9px;
+    color: #fff;
+    font: 13px/1.6 Arial, sans-serif;
+}
+
+textarea:focus {
+    outline: 1px solid var(--accent);
+}
+
+button {
+    width: 100%;
+    margin-top: 14px;
+    padding: 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #10101a;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(1.12);
+}
+
+button.secondary {
+    background: #2b3a51;
+    color: white;
+}
+
+.info {
+    margin-top: 20px;
+    padding: 16px;
+    background: #0a1220;
+    border: 1px solid #25374d;
+    border-radius: 9px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: #b9c9da;
+}
+
+.info strong {
+    color: #fff;
+}
+
+.error {
+    margin-top: 12px;
+    color: #ff8293;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.notice {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.stage {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 2 / 3;
+    margin: auto;
+    overflow: hidden;
+    background: #070b12;
+    border-radius: 10px;
+}
+
+.stage-bg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+}
+
+.art {
+    position: absolute;
+    width: 12%;
+    left: 44%;
+    top: 30%;
+    pointer-events: none;
+}
+
+.art img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.preview-title {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.file-field {
+    margin-top: 14px;
+    padding: 13px;
+    border: 1px dashed #40516a;
+    border-radius: 8px;
+}
+
+.file-field label {
+    display: block;
+    color: #d4ddeb;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.file-field input {
+    width: 100%;
+    color: #c4d1e2;
+    font-size: 12px;
+}
+
+@media (max-width: 800px) {
+    main {
+        grid-template-columns: 1fr;
+        padding: 14px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>AVA STORE</h1>
+    <p>Visualizador de pedidos personalizados</p>
+</header>
+
+<main>
+
+<section class="panel">
+    <h2>Mensagem do WhatsApp</h2>
+
+    <textarea
+        id="pedido"
+        placeholder="Cole aqui a mensagem completa recebida pelo WhatsApp..."
+    ></textarea>
+
+    <button id="btnVisualizar" type="button">
+        Visualizar personalização
+    </button>
+
+    <div id="erro" class="error" role="alert"></div>
+
+    <div id="informacoes" class="info">
+        <strong>Visualização padrão</strong><br>
+        <strong>Estampa:</strong> Abdução Secreta (01)<br>
+        <strong>Cor:</strong> Preto<br>
+        <strong>Lado:</strong> Frente<br>
+        <strong>Escala:</strong> 0% (mínimo)<br>
+        <strong>Status:</strong> Aguardando pedido do WhatsApp
+    </div>
+
+    <div class="file-field">
+        <label for="arquivoEstampa">
+            Imagem personalizada do cliente (opcional)
+        </label>
+
+        <input
+            type="file"
+            id="arquivoEstampa"
+            accept="image/png,image/jpeg,image/webp"
+        >
+
+        <p class="notice">
+            Utilize este campo somente quando o cliente
+            enviar uma estampa própria que não esteja
+            cadastrada na loja.
+        </p>
+    </div>
+
+    <p class="notice">
+        O visualizador funciona localmente e não envia
+        os dados do cliente para nenhum servidor.
+    </p>
+</section>
+
+<section class="panel">
+    <h2>Prévia da camiseta</h2>
+
+    <div id="tituloPrevia" class="preview-title">
+        Camiseta Preta — Frente | Abdução Secreta
+    </div>
+
+    <div class="stage" id="stage">
+
+        <img
+            id="camiseta"
+            class="stage-bg"
+            src="custom/camisetas/preto-frente.png"
+            alt="Camiseta preta - Frente"
+        >
+
+        <div
+            id="arte"
+            class="art"
+            style="width:12%;left:37%;top:39%;"
+        >
+            <img
+                id="estampa"
+                src="custom/estampas/estampa01.png"
+                alt="Estampa Abdução Secreta"
+            >
+        </div>
+
+    </div>
+
+    <button
+        type="button"
+        id="btnSalvar"
+        class="secondary"
+    >
+        Salvar prévia em PNG
+    </button>
+
+    <p class="notice">
+        Esta imagem é uma referência visual do pedido.
+        Para impressão DTF, utilize sempre o arquivo
+        original da estampa em resolução adequada.
+    </p>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+/* ==============================================
+   CONFIGURAÇÕES DE ESCALA
+============================================== */
+
+const MIN_SCALE_REAL = 12;
+const MAX_SCALE_REAL = 28;
+
+/* ==============================================
+   TODAS AS ESTAMPAS DA AVA STORE
+============================================== */
+
+const estampas = {
+    "Abdução Secreta": "custom/estampas/estampa01.png",
+    "Cyber Samurai": "custom/estampas/estampa02.png",
+    "Good Vibes": "custom/estampas/estampa03.png",
+    "Celestial Harmony": "custom/estampas/estampa04.png",
+    "Urban Odyssey": "custom/estampas/estampa05.png",
+    "Maverick V8 Legend": "custom/estampas/estampa06.png",
+    "Cyber Neko": "custom/estampas/estampa07.png",
+    "Viking Spirit": "custom/estampas/estampa08.png",
+    "Astral Owl": "custom/estampas/estampa09.png"
+};
+
+/* ==============================================
+   TODAS AS 23 CORES
+   FRENTE E COSTAS SÃO GERADAS AUTOMATICAMENTE
+============================================== */
+
+const cores = {
+    "Preto": "preto",
+    "Branco": "branco",
+    "Off White": "offwhite",
+    "Chumbo": "chumbo",
+    "Marinho": "marinho",
+    "Royal": "royal",
+    "Turquesa": "turquesa",
+    "Azul Claro": "azulclaro",
+    "Verde Água": "verdeagua",
+    "Verde Bandeira": "verdebandeira",
+    "Militar": "militar",
+    "Amarelo": "amarelo",
+    "Amarelo Claro": "amareloclaro",
+    "Laranja": "laranja",
+    "Coral": "coral",
+    "Vermelho": "vermelho",
+    "Bordô": "bordo",
+    "Roxo": "roxo",
+    "Chiclete": "chiclete",
+    "Pink": "pink",
+    "Marrom": "marrom",
+    "Areia": "areia"
+};
+
+/* ==============================================
+   ELEMENTOS
+============================================== */
+
+const pedidoInput =
+    document.getElementById("pedido");
+
+const erroEl =
+    document.getElementById("erro");
+
+const informacoesEl =
+    document.getElementById("informacoes");
+
+const camisetaEl =
+    document.getElementById("camiseta");
+
+const estampaEl =
+    document.getElementById("estampa");
+
+const arteEl =
+    document.getElementById("arte");
+
+const stageEl =
+    document.getElementById("stage");
+
+const tituloPreviaEl =
+    document.getElementById("tituloPrevia");
+
+const arquivoEstampaEl =
+    document.getElementById("arquivoEstampa");
+
+let imagemPersonalizadaURL = null;
+let numeroPedidoAtual = "previa";
+
+/* ==============================================
+   FUNÇÕES AUXILIARES
+============================================== */
+
+function normalizar(texto) {
+    return String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toLowerCase();
+}
+
+function encontrarChave(objeto, valor) {
+    return Object.keys(objeto).find(
+        chave => normalizar(chave) === normalizar(valor)
+    ) || null;
+}
+
+function extrairCampo(texto, expressao) {
+    const resultado = texto.match(expressao);
+    return resultado ? resultado[1].trim() : "";
+}
+
+function converterNumero(valor) {
+    return Number(String(valor).replace(",", "."));
+}
+
+function escaparHTML(valor) {
+    return String(valor).replace(
+        /[&<>"']/g,
+        caractere => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[caractere]
+    );
+}
+
+function mostrarErro(mensagem) {
+    erroEl.textContent = mensagem;
+}
+
+function limparErro() {
+    erroEl.textContent = "";
+}
+
+/* ==============================================
+   ARQUIVOS DE CAMISETAS
+============================================== */
+
+function caminhoCamiseta(cor, lado) {
+    const codigo = cores[cor];
+
+    const sufixo =
+        normalizar(lado) === "costas"
+            ? "costas"
+            : "frente";
+
+    return (
+        "custom/camisetas/" +
+        codigo +
+        "-" +
+        sufixo +
+        ".png"
+    );
+}
+
+/* ==============================================
+   TAMANHO DA ESTAMPA
+============================================== */
+
+function calcularLargura(percentual) {
+    return (
+        MIN_SCALE_REAL +
+        (percentual / 100) *
+        (MAX_SCALE_REAL - MIN_SCALE_REAL)
+    );
+}
+
+/* ==============================================
+   LER CONFIGURAÇÃO DA ESTAMPA
+============================================== */
+
+function extrairConfiguracao(texto) {
+    const expressao =
+        /Configuração da Estampa:\s*(Frente|Costas)\s*\|\s*Tamanho:\s*([^(|\r\n]+)\s*\(\s*(\d+(?:[.,]\d+)?)\s*%\s*\)\s*\|\s*Posição:\s*X:\s*(-?\d+(?:[.,]\d+)?)\s*%\s*\|\s*Y:\s*(-?\d+(?:[.,]\d+)?)\s*%/i;
+
+    const resultado = texto.match(expressao);
+
+    if (!resultado) {
+        return null;
+    }
+
+    return {
+        lado: resultado[1].trim(),
+        descricao: resultado[2].trim(),
+        percentual: converterNumero(resultado[3]),
+        x: converterNumero(resultado[4]),
+        y: converterNumero(resultado[5])
+    };
+}
+
+/* ==============================================
+   INTERPRETAR PEDIDO
+============================================== */
+
+function interpretarPedido(texto) {
+    const nomeEstampa = extrairCampo(
+        texto,
+        /Camiseta Personalizada:\s*([^\r\n]+)/i
+    );
+
+    const cor = extrairCampo(
+        texto,
+        /^Cor:\s*([^\r\n]+)/im
+    );
+
+    const tamanho = extrairCampo(
+        texto,
+        /^Tamanho:\s*([^\r\n]+)/im
+    );
+
+    const numeroPedido = extrairCampo(
+        texto,
+        /^PEDIDO\s+(AV-[^\r\n]+)/im
+    );
+
+    const configuracao =
+        extrairConfiguracao(texto);
+
+    if (!nomeEstampa) {
+        throw new Error(
+            "Não foi possível identificar o nome da estampa."
+        );
+    }
+
+    if (!cor) {
+        throw new Error(
+            "Não foi possível identificar a cor da camiseta."
+        );
+    }
+
+    if (!configuracao) {
+        throw new Error(
+            "Não foi possível identificar a configuração " +
+            "da estampa na mensagem do WhatsApp."
+        );
+    }
+
+    const corCadastrada =
+        encontrarChave(cores, cor);
+
+    if (!corCadastrada) {
+        throw new Error(
+            "Cor não cadastrada: " + cor
+        );
+    }
+
+    const estampaCadastrada =
+        encontrarChave(estampas, nomeEstampa);
+
+    const temArquivoPersonalizado =
+        Boolean(imagemPersonalizadaURL);
+
+    if (
+        !estampaCadastrada &&
+        !temArquivoPersonalizado
+    ) {
+        throw new Error(
+            "Estampa não cadastrada: " +
+            nomeEstampa +
+            ". Se for uma imagem enviada pelo cliente, " +
+            "selecione o arquivo no campo correspondente."
+        );
+    }
+
+    const {
+        lado,
+        descricao,
+        percentual,
+        x,
+        y
+    } = configuracao;
+
+    if (
+        !Number.isFinite(percentual) ||
+        !Number.isFinite(x) ||
+        !Number.isFinite(y) ||
+        percentual < 0 ||
+        percentual > 100 ||
+        x < 0 ||
+        x > 100 ||
+        y < 0 ||
+        y > 100
+    ) {
+        throw new Error(
+            "O pedido contém porcentagens ou " +
+            "posições inválidas."
+        );
+    }
+
+    return {
+        numeroPedido,
+        nomeEstampa,
+        cor: corCadastrada,
+        tamanho,
+        lado,
+        descricao,
+        percentual,
+        x,
+        y,
+        arquivoEstampa: imagemPersonalizadaURL ||
+            estampas[estampaCadastrada]
+    };
+}
+
+/* ==============================================
+   APLICAR PEDIDO À VISUALIZAÇÃO
+============================================== */
+
+function aplicarPedido(dados) {
+    const largura =
+        calcularLargura(dados.percentual);
+
+    camisetaEl.src =
+        caminhoCamiseta(dados.cor, dados.lado);
+
+    camisetaEl.alt =
+        "Camiseta " +
+        dados.cor +
+        " - " +
+        dados.lado;
+
+    estampaEl.src =
+        dados.arquivoEstampa;
+
+    estampaEl.alt =
+        "Estampa " + dados.nomeEstampa;
+
+    arteEl.style.width =
+        largura.toFixed(3) + "%";
+
+    arteEl.style.left =
+        dados.x + "%";
+
+    arteEl.style.top =
+        dados.y + "%";
+
+    numeroPedidoAtual =
+        dados.numeroPedido || "previa";
+
+    tituloPreviaEl.textContent =
+        "Camiseta " +
+        dados.cor +
+        " — " +
+        dados.lado +
+        " | " +
+        dados.nomeEstampa;
+
+    informacoesEl.innerHTML = `
+        <strong>Pedido:</strong>
+        ${escaparHTML(dados.numeroPedido || "Não informado")}<br>
+
+        <strong>Estampa:</strong>
+        ${escaparHTML(dados.nomeEstampa)}<br>
+
+        <strong>Cor:</strong>
+        ${escaparHTML(dados.cor)}<br>
+
+        <strong>Tamanho da camiseta:</strong>
+        ${escaparHTML(dados.tamanho || "Não informado")}<br>
+
+        <strong>Lado:</strong>
+        ${escaparHTML(dados.lado)}<br>
+
+        <strong>Tamanho selecionado:</strong>
+        ${escaparHTML(dados.descricao)}<br>
+
+        <strong>Escala do cliente:</strong>
+        ${dados.percentual}%<br>
+
+        <strong>Largura visual calculada:</strong>
+        ${largura.toFixed(2)}%<br>
+
+        <strong>Posição X:</strong>
+        ${dados.x}%<br>
+
+        <strong>Posição Y:</strong>
+        ${dados.y}%
+    `;
+}
+
+/* ==============================================
+   BOTÃO VISUALIZAR
+============================================== */
+
+function visualizar() {
+    limparErro();
+
+    const texto = pedidoInput.value.trim();
+
+    if (!texto) {
+        mostrarErro(
+            "Cole uma mensagem do WhatsApp antes de visualizar."
+        );
+        return;
+    }
+
+    try {
+        const dados = interpretarPedido(texto);
+        aplicarPedido(dados);
+    } catch (erro) {
+        mostrarErro(erro.message);
+    }
+}
+
+/* ==============================================
+   ESTAMPA PERSONALIZADA
+============================================== */
+
+arquivoEstampaEl.addEventListener(
+    "change",
+    function () {
+        if (imagemPersonalizadaURL) {
+            URL.revokeObjectURL(
+                imagemPersonalizadaURL
+            );
+            imagemPersonalizadaURL = null;
+        }
+
+        const arquivo = this.files[0];
+
+        if (!arquivo) {
+            return;
+        }
+
+        if (!arquivo.type.startsWith("image/")) {
+            mostrarErro(
+                "Selecione um arquivo de imagem válido."
+            );
+            return;
+        }
+
+        imagemPersonalizadaURL =
+            URL.createObjectURL(arquivo);
+
+        limparErro();
+    }
+);
+
+/* ==============================================
+   SALVAR PRÉVIA EM PNG
+============================================== */
+
+function carregarImagem(url) {
+    return new Promise((resolve, reject) => {
+        const imagem = new Image();
+
+        imagem.onload = () => resolve(imagem);
+
+        imagem.onerror = () => reject(
+            new Error(
+                "Não foi possível carregar a imagem: " +
+                url
+            )
+        );
+
+        imagem.src = url;
+    });
+}
+
+async function salvarImagem() {
+    limparErro();
+
+    try {
+        const [imagemCamiseta, imagemArte] =
+            await Promise.all([
+                carregarImagem(camisetaEl.src),
+                carregarImagem(estampaEl.src)
+            ]);
+
+        const canvas =
+            document.createElement("canvas");
+
+        canvas.width = 1024;
+        canvas.height = 1536;
+
+        const ctx = canvas.getContext("2d");
+
+        // Desenha a camiseta de fundo.
+        ctx.drawImage(
+            imagemCamiseta,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        const stageWidth =
+            stageEl.clientWidth;
+
+        const stageHeight =
+            stageEl.clientHeight;
+
+        if (!stageWidth || !stageHeight) {
+            throw new Error(
+                "A área de visualização está indisponível."
+            );
+        }
+
+        const escalaX =
+            canvas.width / stageWidth;
+
+        const escalaY =
+            canvas.height / stageHeight;
+
+        const posicaoX =
+            arteEl.offsetLeft * escalaX;
+
+        const posicaoY =
+            arteEl.offsetTop * escalaY;
+
+        const largura =
+            arteEl.getBoundingClientRect().width *
+            escalaX;
+
+        const altura =
+            largura *
+            imagemArte.naturalHeight /
+            imagemArte.naturalWidth;
+
+        ctx.drawImage(
+            imagemArte,
+            posicaoX,
+            posicaoY,
+            largura,
+            altura
+        );
+
+        const nomeArquivo =
+            "ava-store-" +
+            numeroPedidoAtual
+                .replace(/[^a-zA-Z0-9-]/g, "") +
+            ".png";
+
+        const link =
+            document.createElement("a");
+
+        link.download = nomeArquivo;
+        link.href =
+            canvas.toDataURL("image/png");
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+    } catch (erro) {
+        mostrarErro(
+            "Erro ao salvar a prévia: " +
+            erro.message
+        );
+    }
+}
+
+/* ==============================================
+   VERIFICAÇÃO DE ARQUIVOS
+============================================== */
+
+camisetaEl.addEventListener(
+    "error",
+    function () {
+        mostrarErro(
+            "A imagem da camiseta não foi encontrada: " +
+            camisetaEl.getAttribute("src")
+        );
+    }
+);
+
+estampaEl.addEventListener(
+    "error",
+    function () {
+        mostrarErro(
+            "A imagem da estampa não foi encontrada: " +
+            estampaEl.getAttribute("src")
+        );
+    }
+);
+
+/* ==============================================
+   EVENTOS
+============================================== */
+
+document.getElementById("btnVisualizar")
+    .addEventListener("click", visualizar);
+
+document.getElementById("btnSalvar")
+    .addEventListener("click", salvarImagem);
+
+</script>
+
+</body>
+</html>

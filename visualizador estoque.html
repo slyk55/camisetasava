@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Estoque — Ava Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #0a0f16;
+            --bg-card: rgba(15, 23, 32, 0.9);
+            --border-line: #243b53;
+            --purple-accent: #b388ff;
+            --text-color: #b0c4de;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: #8da0b3;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-line);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .product-card h3 {
+            color: #fff;
+            margin: 0 0 12px 0;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .product-card h3 span {
+            color: var(--purple-accent);
+            font-size: 0.85rem;
+        }
+
+        .sizes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: 10px;
+        }
+
+        .size-box {
+            background: #101721;
+            border: 1px solid var(--border-line);
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .size-box label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #8da0b3;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .size-box input {
+            width: 100%;
+            background: #0a0f16;
+            border: 1px solid #34495e;
+            color: #fff;
+            border-radius: 4px;
+            padding: 6px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: bold;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .size-box input:focus {
+            border-color: var(--purple-accent);
+        }
+
+        .actions-bar {
+            position: sticky;
+            bottom: 20px;
+            background: rgba(10, 15, 22, 0.95);
+            border: 1px solid var(--border-line);
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            backdrop-filter: blur(6px);
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            background: var(--purple-accent);
+            color: #0a0f16;
+            border: none;
+            font-weight: 800;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.2s;
+        }
+
+        .btn-success {
+            background: #25D366;
+            color: #000;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: #fff;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-50px);
+            background: #141e29;
+            border: 1px solid var(--purple-accent);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.25s;
+            z-index: 1000;
+        }
+
+        .toast.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1><i class="fa-solid fa-boxes-stacked" style="color:var(--purple-accent)"></i> Controle de Estoque — Ava Store</h1>
+        <p>Altere as quantidades e clique em <strong>Salvar Alterações</strong> para atualizar o seu arquivo <strong>estoque.js</strong>.</p>
+    </header>
+
+    <div id="productsForm">
+        <!-- Gerado via JavaScript -->
+    </div>
+
+    <div class="actions-bar">
+        <button type="button" class="btn" id="btnResetStock" style="background:#ef4444; color:#fff;">
+            <i class="fa-solid fa-rotate-right"></i> Resetar Padrão
+        </button>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" id="btnCopyCode">
+                <i class="fa-regular fa-copy"></i> Copiar Código
+            </button>
+            <button type="button" class="btn btn-success" id="btnSaveFile">
+                <i class="fa-solid fa-floppy-disk"></i> Salvar Alterações (estoque.js)
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toastMessage">Ação realizada com sucesso!</div>
+
+<script>
+    const productsData = [
+        { id: "01", name: "Abdução Secreta" },
+        { id: "02", name: "Cyber Samurai" },
+        { id: "03", name: "Good Vibes" },
+        { id: "04", name: "Celestial Harmony" },
+        { id: "05", name: "Urban Odyssey" },
+        { id: "06", name: "Maverick V8 Legend" },
+        { id: "07", name: "Cyber Neko" }
+    ];
+
+    const sizes = ["P", "M", "G", "GG", "G1", "G2", "G3"];
+    const STORAGE_KEY = "avastore_offline_stock";
+
+    let defaultStock = {
+        "01": { "P": 0, "M": 2, "G": 3, "GG": 1, "G1": 1, "G2": 0, "G3": 0 },
+        "02": { "P": 0, "M": 1, "G": 2, "GG": 0, "G1": 0, "G2": 0, "G3": 0 },
+        "03": { "P": 0, "M": 3, "G": 1, "GG": 2, "G1": 0, "G2": 0, "G3": 0 },
+        "04": { "P": 0, "M": 4, "G": 2, "GG": 0, "G1": 1, "G2": 0, "G3": 0 },
+        "05": { "P": 0, "M": 2, "G": 4, "GG": 1, "G1": 0, "G2": 0, "G3": 0 },
+        "06": { "P": 0, "M": 0, "G": 0, "GG": 0, "G1": 0, "G2": 0, "G3": 0 },
+        "07": { "P": 0, "M": 0, "G": 0, "GG": 0, "G1": 0, "G2": 0, "G3": 0 }
+    };
+
+    function loadStock() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) return JSON.parse(saved);
+        } catch (e) {}
+        return defaultStock;
+    }
+
+    let currentStock = loadStock();
+    const formContainer = document.getElementById("productsForm");
+    const toast = document.getElementById("toastMessage");
+
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("active");
+        setTimeout(() => toast.classList.remove("active"), 2500);
+    }
+
+    function renderForm() {
+        formContainer.innerHTML = productsData.map(prod => {
+            const stockMap = currentStock[prod.id] || {};
+            return `
+                <div class="product-card">
+                    <h3>ID ${prod.id} — ${prod.name}</h3>
+                    <div class="sizes-grid">
+                        ${sizes.map(size => {
+                            const val = stockMap[size] !== undefined ? stockMap[size] : 0;
+                            return `
+                                <div class="size-box">
+                                    <label>Tam. ${size}</label>
+                                    <input type="number" min="0" max="99" data-id="${prod.id}" data-size="${size}" value="${val}">
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        // Salva automaticamente no navegador sempre que alterar um número
+        document.querySelectorAll("input").forEach(input => {
+            input.addEventListener("input", () => {
+                const id = input.dataset.id;
+                const size = input.dataset.size;
+                if (!currentStock[id]) currentStock[id] = {};
+                currentStock[id][size] = parseInt(input.value, 10) || 0;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(currentStock));
+            });
+        });
+    }
+
+    function generateJsContent() {
+        let code = `/**\n * ESTOQUE DA AVA STORE (camisetasava.com)\n * Atualizado offline via Gerenciador Admin\n */\n\nconst estoqueProdutos = {\n`;
+        
+        productsData.forEach((prod, idx) => {
+            code += `    // ${prod.id}: ${prod.name}\n`;
+            code += `    "${prod.id}": { `;
+            code += sizes.map(sz => `"${sz}": ${currentStock[prod.id]?.[sz] || 0}`).join(", ");
+            code += ` }`;
+            if (idx < productsData.length - 1) code += `,`;
+            code += `\n\n`;
+        });
+
+        code += `};\n`;
+        return code;
+    }
+
+    // Botão Salvar (Faz o download direto do arquivo atualizado)
+    document.getElementById("btnSaveFile").addEventListener("click", () => {
+        const code = generateJsContent();
+        const blob = new Blob([code], { type: "text/javascript;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "estoque.js";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Arquivo estoque.js salvo com sucesso!");
+    });
+
+    document.getElementById("btnCopyCode").addEventListener("click", () => {
+        const code = generateJsContent();
+        navigator.clipboard.writeText(code).then(() => {
+            showToast("Código copiado para a área de transferência!");
+        }).catch(() => {
+            showToast("Erro ao copiar código.");
+        });
+    });
+
+    document.getElementById("btnResetStock").addEventListener("click", () => {
+        if (confirm("Deseja realmente resetar para o estoque padrão?")) {
+            currentStock = JSON.parse(JSON.stringify(defaultStock));
+            localStorage.removeItem(STORAGE_KEY);
+            renderForm();
+            showToast("Estoque resetado.");
+        }
+    });
+
+    renderForm();
+</script>
+
+</body>
+</html>
